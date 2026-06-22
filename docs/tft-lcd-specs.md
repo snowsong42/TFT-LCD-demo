@@ -253,3 +253,93 @@ WriteCMD(0x29);  // 开启显示
 | 3.3V | Pin 2 (VCC) | 逻辑电源 |
 | 3.3V | Pin 8 (BLK) | 背光 |
 | GND | Pin 1 (GND) | 地 |
+
+---
+
+## 14. LovyanGFX 配置 ↔ ST7789 寄存器对照
+
+本项目使用 LovyanGFX 驱动 ST7789，以下对照表帮助理解每个配置参数的硬件含义：
+
+| LovyanGFX 参数                     | 对应 ST7789 行为                    | 本项目值      | 说明                          |
+| ---------------------------------- | ----------------------------------- | ------------- | ----------------------------- |
+| `cfg.spi_mode = 0`                 | CPOL=0, CPHA=0 (SPI 模式 0)         | 0             | ST7789 标准时序               |
+| `cfg.freq_write = 80000000`        | SPI 时钟频率                        | 80 MHz        | 最大允许值，DMA 传输用        |
+| `cfg.panel_width = 240`            | 列地址范围 0~239                    | 240           | 硬件分辨率                    |
+| `cfg.panel_height = 320`           | 行地址范围 0~319                    | 320           | 硬件分辨率                    |
+| `cfg.invert = true`                | INVON (0x21) 反色使能               | **true**  | ⚠️ 此屏不反色会显示异常     |
+| `cfg.rgb_order = false`            | MADCTL BGR 位                       | **false** | BGR 顺序，RGB 会颜色偏绿      |
+| `cfg.dummy_read_pixel = 8`         | 假读周期数                          | 8             | 读取像素时序补偿              |
+| `tft.setRotation(1)`               | MADCTL (0x36) 寄存器                | 1 (横屏)      | 顺时针 90° 旋转              |
+| `tft.setBrightness(255)`           | 不影响 ST7789 (无硬背光 PWM)        | -             | 仅逻辑标记，背光已直连 3.3V   |
+
+### 出厂初始化序列 (LovyanGFX 内置)
+
+LovyanGFX 的 `Panel_ST7789` 类在 `init()` 时自动发送以下命令序列：
+
+```
+SLPOUT (0x11) → 延时 130ms        # 退出睡眠
+COLOR_MODE (0x3A) → 0x55         # 16bit/pixel (RGB565)
+GCTRL (0xB7) → 0x35               # 栅极控制
+VCOMS (0xBB) → 0x28               # VCOM 设置
+LCMCTRL (0xC0) → 0x0C             # LCM 控制
+VDVVRHEN (0xC2) → 0x01,0xFF       # VDV/VRH 使能
+VRHS (0xC3) → 0x10                # VRH 设置
+VDVSET (0xC4) → 0x20              # VDV 设置
+PWCTRL1 (0xD0) → 0xA4,0xA1        # 电源控制
+RAMCTRL (0xF0) → 0x00,0xC0        # RAM 控制
+INVON (0x21)  ← 由 invert=true 决定
+DISPON (0x29)                      # 开显示
+```
+
+> ⚠️ **注意**：以上是 LovyanGFX 默认初始化序列，与 STM32 例程的初始化序列略有不同（例如 VCOM 值 = 0x28 vs 0x32，Gamma 值也不同）。**已验证 LovyanGFX 默认序列在此屏上显示正常**，无需手动覆盖。
+
+---
+
+## 15. DIJI-NES 渲染流水线 (可复用模式)
+
+DIJI-NES 实现了高效的 60FPS 游戏画面渲染，其流水线可供本项目参考：
+
+### 视口裁剪
+
+```
+原始 NES 画面:  256×240
+裁剪 (OVERCAN): 248×240  (左右各裁 4px)
+TFT 显示区域:   320×240 → 留左右各 32px 黑边居中
+```
+
+### DMA 分块策略
+
+```
+240 行 → 每 60 行一块 → 共 4 次 DMA/帧
+每次 DMA: tft.setAddrWindow() + tft.pushPixelsDMA() + tft.waitDMA()
+```
+
+### 关键代码模式
+
+```cpp
+// 分块 DMA 推送（DIJI-NES display_task）
+tft.startWrite();
+for (int baseY = 0; baseY < SCREEN_HEIGHT; baseY += 60) {
+    int h = min(60, SCREEN_HEIGHT - baseY);
+    tft.setAddrWindow(offsetX, baseY, displayW, h);
+    tft.pushPixelsDMA(cropBuf, displayW * h);
+    tft.waitDMA();
+}
+tft.endWrite();
+vTaskDelay(pdMS_TO_TICKS(2)); // 让出 CPU0 时间片
+```
+
+> 💡 本项目 Demo 为静态画面，不需要此高帧率流水线。若后续开发动画/游戏，可直接复用此模式。
+
+---
+
+## 16. 已知问题与调试经验
+
+| 问题                                 | 原因                     | 解决方法                          |
+| ------------------------------------ | ------------------------ | --------------------------------- |
+| 屏幕全白 / 颜色异常                  | `invert` 未设为 `true`   | `cfg.invert = true`               |
+| 颜色偏绿/偏蓝                        | RGB/BGR 顺序错误         | `cfg.rgb_order = false` (BGR)     |
+| 烧录后屏幕无显示                     | 未按 RST 按钮            | 按板子上的 EN/RST 按钮复位        |
+| 文本不在预期位置                     | `setTextDatum` 未设      | 使用 `textdatum_t::middle_center` |
+| SPI 总线冲突 (与 SD 卡共用时)        | TFT 和 SD 共用 SPI 总线  | 参照 DIJI-NES 用独立 SPI 总线     |
+| `%d` 格式化 `int32_t` 报 warning     | Xtensa 上 int32_t = long | 使用 `%ld` 替代 `%d`              |

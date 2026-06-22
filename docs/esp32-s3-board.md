@@ -239,3 +239,136 @@ framework = arduino  ; 或 espidf
 board_build.flash_mode = qio
 board_build.f_flash = 80000000L
 ```
+
+---
+
+## 10. DIJI-NES 项目经验 (ESP32-S3 实战模式)
+
+DIJI-NES 是一个在 HW-678 (ESP32-S3 N16R8) 上运行的 NES 模拟器，项目经过多次迭代优化，积累了以下可复用的实战经验。
+
+### 10.1 双核 FreeRTOS 任务分配
+
+| 核心    | 职责                                       | 说明                   |
+| ------- | ------------------------------------------ | ---------------------- |
+| **Core 0** | 显示 DMA 推送 (`display_task`) + 音频 I2S | 协议栈核心，低延迟 I/O |
+| **Core 1** | CPU 模拟 + PPU 渲染                        | 计算密集型             |
+
+```cpp
+// 在 setup() 中将 display_task 绑定到 Core 0
+xTaskCreatePinnedToCore(display_task, "display", 4096, NULL, 1, NULL, 0);
+```
+
+> 💡 **本项目启示**：纯图像显示 Demo 计算量小，不需要双核分离。但如果后续加入动画、视频解码等计算密集任务，应参照此模式将渲染放 Core 1、DMA 推送放 Core 0。
+
+### 10.2 双缓冲 + DMA 推屏管线
+
+```
+Core 1 (渲染)                    Core 0 (DMA 推送)
+  │                                │
+  ├─ 渲染到 frame_buf[0] ──→ Queue ──→ display_task 读取
+  ├─ 渲染到 frame_buf[1] ──→ Queue ──→ display_task 读取
+  │       ...                       ...
+```
+
+- 分配两块 frame buffer (`heap_caps_malloc` with `MALLOC_CAP_DMA`)
+- 渲染完成后通过 FreeRTOS Queue 传递 buffer 索引
+- display_task 使用 `pushPixelsDMA` 分块传输，60 行/块 = 4 次 DMA/帧
+- 每次 DMA 后 `vTaskDelay(2)` 让出时间片，防止 task watchdog 超时
+
+### 10.3 SPI 总线隔离策略
+
+DIJI-NES 将 TFT 和 SD 卡放在不同的 SPI 总线上，避免相互干扰：
+
+| 外设   | SPI 总线      | 引脚                          |
+| ------ | ------------- | ----------------------------- |
+| TFT    | **SPI3_HOST** | SCLK=14, MOSI=13, DC=11, CS=10 |
+| SD 卡  | **FSPI (SPI2)** | SCLK=40, MISO=39, MOSI=41, CS=42 |
+
+> 💡 本项目当前只使用 TFT，可直接用 SPI3_HOST（LovyanGFX 推荐方式）。
+
+### 10.4 实际构建参数 (已验证)
+
+```ini
+# PlatformIO (DIJI-NES 实际使用)
+board = esp32-s3-devkitc-1
+board_build.flash_mode = qio          # Quad I/O Flash 模式
+board_build.arduino.memory_type = qio_opi  # Octal PSRAM
+board_build.psram_type = opi
+board_upload.flash_size = 16MB
+build_flags = -Ofast -funroll-loops   # 激进优化
+```
+
+对应 ESP-IDF `sdkconfig`：
+```ini
+CONFIG_ESP32S3_SPIRAM_SUPPORT=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SIZE=8388608
+CONFIG_ESP32S3_DEFAULT_CPU_FREQ_240=y
+```
+
+---
+
+## 11. WS2812 RGB LED (GPIO48)
+
+HW-678 板载一颗 WS2812 可编程 RGB LED，连接至 **GPIO48**。
+
+### 11.1 ESP-IDF 驱动方法
+
+使用 RMT (Remote Control Transceiver) 外设驱动：
+
+```cpp
+#include "driver/rmt_tx.h"
+#include "led_strip.h"
+
+// 初始化
+led_strip_config_t strip_config = {
+    .strip_gpio_num = 48,          // WS2812 数据引脚
+    .max_leds = 1,                 // 板载只有 1 颗
+    .led_pixel_format = LED_PIXEL_FORMAT_GRB,
+    .led_model = LED_MODEL_WS2812,
+};
+led_strip_rmt_config_t rmt_config = {
+    .resolution_hz = 10 * 1000 * 1000, // 10MHz
+};
+led_strip_handle_t led_strip;
+ESP_ERROR_CHECK(led_strip_new_rmt_device(&strip_config, &rmt_config, &led_strip));
+
+// 设置颜色 (R, G, B 各 0~255)
+led_strip_set_pixel(led_strip, 0, 255, 0, 0); // 红色
+led_strip_refresh(led_strip);
+```
+
+### 11.2 参考项目
+
+GitHub: [shantanuk47/ESP32_S3_N8R2_RGB](https://github.com/shantanuk47/ESP32_S3_N8R2_RGB) — 专门针对 HW-678 (N8R2) 的 WS2812 驱动实现。
+
+---
+
+## 12. HW-678 vs 官方 DevKitC-1 差异
+
+| 特性               | HW-678ABCD                     | ESP32-S3-DevKitC-1 (官方)    |
+| ------------------ | ------------------------------ | ---------------------------- |
+| 板载 LED           | WS2812 RGB (GPIO48)            | 普通单色 LED (GPIO48)        |
+| RGB 扩展接口       | 有 (IN-OUT 排针，可串 WS2812)  | 无                           |
+| USB 口             | Type-C (供电+串口+OTG)         | Micro-USB + 独立 UART 芯片   |
+| 天线               | PCB 板载天线                   | PCB 板载 / IPEX 可选         |
+| BOOT 按钮          | 有                             | 有                           |
+| RST 按钮           | EN 引脚                        | 独立 RST 按键                |
+| 适用场景           | 入门/教育/原型验证             | 官方参考设计                 |
+
+---
+
+## 13. 本项目实际应用配置
+
+| 参数             | 值                          |
+| ---------------- | --------------------------- |
+| 开发板           | HW-678ABCD                  |
+| 推测型号         | 待确认 (N16R8 或 N8R2)     |
+| ESP-IDF 版本     | v6.0.1                      |
+| 目标芯片         | esp32s3                     |
+| TFT 驱动库       | LovyanGFX (本地组件)        |
+| SPI 总线         | SPI3_HOST                   |
+| GPIO 占用        | 10(CS), 11(DC), 12(RES), 13(SDA), 14(SCL) |
+| 编译优化         | 默认 (-Og 或 -Os)           |
+| 烧录端口         | COM7 (USB-Serial/JTAG)      |
+| PSRAM            | 已启用 (y)                  |
