@@ -6,31 +6,31 @@
 
 ## 1. 产品标识
 
-| 项目     | 参数 |
-| -------- | ---- |
-| 产品型号 | HW-678ABCD |
-| 核心模组 | **ESP32-S3-WROOM-1** |
-| SoC      | Espressif ESP32-S3 系列 |
-| 说明书版本 | v0.0.0 (2024-10-06) |
+| 项目       | 参数                       |
+| ---------- | -------------------------- |
+| 产品型号   | HW-678ABCD                 |
+| 核心模组   | **ESP32-S3-WROOM-1** |
+| SoC        | Espressif ESP32-S3 系列    |
+| 说明书版本 | v0.0.0 (2024-10-06)        |
 
 ---
 
 ## 2. 模组硬件参数
 
-| 项目         | HW-678A (推测)                 | HW-678B (推测)               |
-| ------------ | ------------------------------ | ---------------------------- |
-| 模组型号     | ESP32-S3-WROOM-1-**N16R8**     | ESP32-S3-WROOM-1-**N8R2**   |
-| 架构         | Xtensa LX7 双核 32位 (带 FPU)  | 同左                         |
-| 主频         | 最高 240 MHz                   | 同左                         |
-| SRAM         | 512 KB (片上)                  | 同左                         |
-| ROM          | 384 KB                         | 同左                         |
-| RTC SRAM     | 16 KB                          | 同左                         |
-| Flash        | **16 MB** Quad SPI             | **8 MB** Quad SPI            |
-| PSRAM        | **8 MB** Octal SPI             | **2 MB** Quad SPI            |
-| 晶振         | 40 MHz                         | 同左                         |
-| Wi-Fi        | 2.4 GHz 802.11 b/g/n (150Mbps) | 同左                         |
-| 蓝牙         | BLE 5.0 + Bluetooth Mesh       | 同左                         |
-| 可用 GPIO    | **36 个** (模组共 41 pin)      | **36 个** (有 3 个差异，见下)|
+| 项目      | HW-678A (推测)                   | HW-678B (推测)                      |
+| --------- | -------------------------------- | ----------------------------------- |
+| 模组型号  | ESP32-S3-WROOM-1-**N16R8** | ESP32-S3-WROOM-1-**N8R2**     |
+| 架构      | Xtensa LX7 双核 32位 (带 FPU)    | 同左                                |
+| 主频      | 最高 240 MHz                     | 同左                                |
+| SRAM      | 512 KB (片上)                    | 同左                                |
+| ROM       | 384 KB                           | 同左                                |
+| RTC SRAM  | 16 KB                            | 同左                                |
+| Flash     | **16 MB** Quad SPI         | **8 MB** Quad SPI             |
+| PSRAM     | **8 MB** Octal SPI         | **2 MB** Quad SPI             |
+| 晶振      | 40 MHz                           | 同左                                |
+| Wi-Fi     | 2.4 GHz 802.11 b/g/n (150Mbps)   | 同左                                |
+| 蓝牙      | BLE 5.0 + Bluetooth Mesh         | 同左                                |
+| 可用 GPIO | **36 个** (模组共 41 pin)  | **36 个** (有 3 个差异，见下) |
 
 > ⚠️ **注意**：HW-678A 使用 **Octal SPI PSRAM (8MB)**，会占用 **GPIO35、GPIO36、GPIO37** 三个 IO——这三个 IO 不可用于其他用途。HW-678B 使用 Quad SPI PSRAM (2MB)，这三个 IO 可用。
 
@@ -38,18 +38,18 @@
 
 ## 3. 板载资源
 
-| 资源 | 规格 |
-| ---- | ---- |
-| **WS2812 RGB LED** | 可编程全彩 LED，连接至 **GPIO48** |
-| **USB** | **Type-C**，支持供电 + 串口 + **USB-OTG** |
-| **BOOT 按钮** | 进入下载模式 |
-| **RGB 扩展接口** | IN-OUT 排针，可外接 WS2812 灯带 |
-| **I2C** | 任意 GPIO 可配置 |
-| **SPI** | 硬件 SPI2(FSPI) + SPI3 可用 |
-| **天线** | PCB 板载天线 |
-| **供电** | 3.3V ~ 5V（USB 或 5V pin 输入）|
-| **尺寸** | 57mm × 28mm |
-| **IDE 支持** | Arduino IDE 2.2.1 / ESP-IDF / PlatformIO |
+| 资源                     | 规格                                                  |
+| ------------------------ | ----------------------------------------------------- |
+| **WS2812 RGB LED** | 可编程全彩 LED，连接至**GPIO48**                |
+| **USB**            | **Type-C**，支持供电 + 串口 + **USB-OTG** |
+| **BOOT 按钮**      | 进入下载模式                                          |
+| **RGB 扩展接口**   | IN-OUT 排针，可外接 WS2812 灯带                       |
+| **I2C**            | 任意 GPIO 可配置                                      |
+| **SPI**            | 硬件 SPI2(FSPI) + SPI3 可用                           |
+| **天线**           | PCB 板载天线                                          |
+| **供电**           | 3.3V ~ 5V（USB 或 5V pin 输入）                       |
+| **尺寸**           | 57mm × 28mm                                          |
+| **IDE 支持**       | Arduino IDE 2.2.1 / ESP-IDF / PlatformIO              |
 
 ---
 
@@ -59,67 +59,67 @@
 
 ### 4.1 本项目使用的引脚 (TFT-LCD)
 
-| Pin# | Name | 类型 | 复用功能 (默认粗体) | 本项目用途 |
-| ---- | ---- | ---- | ------------------- | ---------- |
-| 18 | **IO10** | I/O/T | RTC_GPIO10, TOUCH10, ADC1_CH9, **FSPICS0**, FSPIIO4, SUBSPICS0 | **TFT CS** (片选) |
-| 19 | **IO11** | I/O/T | RTC_GPIO11, TOUCH11, ADC2_CH0, **FSPID**, FSPIIO5, SUBSPID | **TFT DC** (数据/命令) |
-| 20 | **IO12** | I/O/T | RTC_GPIO12, TOUCH12, ADC2_CH1, **FSPICLK**, FSPIIO6, SUBSPICLK | **TFT RES** (复位) |
-| 21 | **IO13** | I/O/T | RTC_GPIO13, TOUCH13, ADC2_CH2, **FSPIQ**, FSPIIO7, SUBSPIQ | **TFT SDA** (SPI MOSI) |
-| 22 | **IO14** | I/O/T | RTC_GPIO14, TOUCH14, ADC2_CH3, **FSPIWP**, FSPIDQS, SUBSPIWP | **TFT SCL** (SPI 时钟) |
+| Pin# | Name           | 类型  | 复用功能 (默认粗体)                                                 | 本项目用途                   |
+| ---- | -------------- | ----- | ------------------------------------------------------------------- | ---------------------------- |
+| 18   | **IO10** | I/O/T | RTC_GPIO10, TOUCH10, ADC1_CH9,**FSPICS0**, FSPIIO4, SUBSPICS0 | **TFT CS** (片选)      |
+| 19   | **IO11** | I/O/T | RTC_GPIO11, TOUCH11, ADC2_CH0,**FSPID**, FSPIIO5, SUBSPID     | **TFT DC** (数据/命令) |
+| 20   | **IO12** | I/O/T | RTC_GPIO12, TOUCH12, ADC2_CH1,**FSPICLK**, FSPIIO6, SUBSPICLK | **TFT RES** (复位)     |
+| 21   | **IO13** | I/O/T | RTC_GPIO13, TOUCH13, ADC2_CH2,**FSPIQ**, FSPIIO7, SUBSPIQ     | **TFT SDA** (SPI MOSI) |
+| 22   | **IO14** | I/O/T | RTC_GPIO14, TOUCH14, ADC2_CH3,**FSPIWP**, FSPIDQS, SUBSPIWP   | **TFT SCL** (SPI 时钟) |
 
 ### 4.2 模组全部 41 Pin 定义
 
-| Pin# | Name | 类型 | 复用功能 |
-| ---- | ---- | ---- | -------- |
-| 1 | GND | P | 地 |
-| 2 | **3V3** | P | 3.3V 电源输入 |
-| 3 | **EN** | I | 高电平=芯片使能；低电平=关闭。**不可悬空！** |
-| 4 | IO4 | I/O/T | RTC_GPIO4, TOUCH4, ADC1_CH3 |
-| 5 | IO5 | I/O/T | RTC_GPIO5, TOUCH5, ADC1_CH4 |
-| 6 | IO6 | I/O/T | RTC_GPIO6, TOUCH6, ADC1_CH5 |
-| 7 | IO7 | I/O/T | RTC_GPIO7, TOUCH7, ADC1_CH6 |
-| 8 | IO15 | I/O/T | RTC_GPIO15, U0RTS, ADC2_CH4, XTAL_32K_P |
-| 9 | IO16 | I/O/T | RTC_GPIO16, U0CTS, ADC2_CH5, XTAL_32K_N |
-| 10 | IO17 | I/O/T | RTC_GPIO17, U1TXD, ADC2_CH6 |
-| 11 | IO18 | I/O/T | RTC_GPIO18, U1RXD, ADC2_CH7, CLK_OUT3 |
-| 12 | IO8 | I/O/T | RTC_GPIO8, TOUCH8, ADC1_CH7, SUBSPICS1 |
-| 13 | IO19 | I/O/T | RTC_GPIO19, U1RTS, ADC2_CH8, CLK_OUT2, **USB_D-** |
-| 14 | IO20 | I/O/T | RTC_GPIO20, U1CTS, ADC2_CH9, CLK_OUT1, **USB_D+** |
-| **15** | **IO3** | I/O/T | RTC_GPIO3, TOUCH3, ADC1_CH2 ⚠️ **Strapping: JTAG 控制** |
-| 16 | IO46 | I/O/T | GPIO46 ⚠️ **Strapping: 启动模式** |
-| 17 | IO9 | I/O/T | RTC_GPIO9, TOUCH9, ADC1_CH8, FSPIHD, SUBSPIHD |
-| **18** | **IO10** | I/O/T | RTC_GPIO10, TOUCH10, ADC1_CH9, **FSPICS0**, FSPIIO4 | ✅ TFT CS |
-| **19** | **IO11** | I/O/T | RTC_GPIO11, TOUCH11, ADC2_CH0, **FSPID**, FSPIIO5 | ✅ TFT DC |
-| **20** | **IO12** | I/O/T | RTC_GPIO12, TOUCH12, ADC2_CH1, **FSPICLK**, FSPIIO6 | ✅ TFT RES |
-| **21** | **IO13** | I/O/T | RTC_GPIO13, TOUCH13, ADC2_CH2, **FSPIQ**, FSPIIO7 | ✅ TFT SDA |
-| **22** | **IO14** | I/O/T | RTC_GPIO14, TOUCH14, ADC2_CH3, **FSPIWP**, FSPIDQS | ✅ TFT SCL |
-| 23 | IO21 | I/O/T | RTC_GPIO21 |
-| 24 | IO47 | I/O/T | SPICLK_P_DIFF, SUBSPICLK_P_DIFF 🔸 R16V 模块=1.8V |
-| **25** | **IO48** | I/O/T | SPICLK_N_DIFF, SUBSPICLK_N_DIFF 🔸 R16V 模块=1.8V | ✅ WS2812 LED |
-| 26 | IO45 | I/O/T | GPIO45 ⚠️ **Strapping: VDD_SPI 电压控制** |
-| **27** | **IO0** | I/O/T | RTC_GPIO0 ⚠️ **Strapping: 启动模式 (最重要)** | ✅ BOOT 按钮 |
-| 28 | IO35 | I/O/T | SPIIO6, FSPID, SUBSPID 🔸 **Octal PSRAM 模块不可用** |
+| Pin#         | Name           | 类型  | 复用功能                                                       |
+| ------------ | -------------- | ----- | -------------------------------------------------------------- |
+| 1            | GND            | P     | 地                                                             |
+| 2            | **3V3**  | P     | 3.3V 电源输入                                                  |
+| 3            | **EN**   | I     | 高电平=芯片使能；低电平=关闭。**不可悬空！**                   |
+| 4            | IO4            | I/O/T | RTC_GPIO4, TOUCH4, ADC1_CH3                                    |
+| 5            | IO5            | I/O/T | RTC_GPIO5, TOUCH5, ADC1_CH4                                    |
+| 6            | IO6            | I/O/T | RTC_GPIO6, TOUCH6, ADC1_CH5                                    |
+| 7            | IO7            | I/O/T | RTC_GPIO7, TOUCH7, ADC1_CH6                                    |
+| 8            | IO15           | I/O/T | RTC_GPIO15, U0RTS, ADC2_CH4, XTAL_32K_P                        |
+| 9            | IO16           | I/O/T | RTC_GPIO16, U0CTS, ADC2_CH5, XTAL_32K_N                        |
+| 10           | IO17           | I/O/T | RTC_GPIO17, U1TXD, ADC2_CH6                                    |
+| 11           | IO18           | I/O/T | RTC_GPIO18, U1RXD, ADC2_CH7, CLK_OUT3                          |
+| 12           | IO8            | I/O/T | RTC_GPIO8, TOUCH8, ADC1_CH7, SUBSPICS1                         |
+| 13           | IO19           | I/O/T | RTC_GPIO19, U1RTS, ADC2_CH8, CLK_OUT2,**USB_D-**         |
+| 14           | IO20           | I/O/T | RTC_GPIO20, U1CTS, ADC2_CH9, CLK_OUT1,**USB_D+**         |
+| **15** | **IO3**  | I/O/T | RTC_GPIO3, TOUCH3, ADC1_CH2 ⚠️**Strapping: JTAG 控制** |
+| 16           | IO46           | I/O/T | GPIO46 ⚠️**Strapping: 启动模式**                       |
+| 17           | IO9            | I/O/T | RTC_GPIO9, TOUCH9, ADC1_CH8, FSPIHD, SUBSPIHD                  |
+| **18** | **IO10** | I/O/T | RTC_GPIO10, TOUCH10, ADC1_CH9,**FSPICS0**, FSPIIO4       |
+| **19** | **IO11** | I/O/T | RTC_GPIO11, TOUCH11, ADC2_CH0,**FSPID**, FSPIIO5         |
+| **20** | **IO12** | I/O/T | RTC_GPIO12, TOUCH12, ADC2_CH1,**FSPICLK**, FSPIIO6       |
+| **21** | **IO13** | I/O/T | RTC_GPIO13, TOUCH13, ADC2_CH2,**FSPIQ**, FSPIIO7         |
+| **22** | **IO14** | I/O/T | RTC_GPIO14, TOUCH14, ADC2_CH3,**FSPIWP**, FSPIDQS        |
+| 23           | IO21           | I/O/T | RTC_GPIO21                                                     |
+| 24           | IO47           | I/O/T | SPICLK_P_DIFF, SUBSPICLK_P_DIFF 🔸 R16V 模块=1.8V              |
+| **25** | **IO48** | I/O/T | SPICLK_N_DIFF, SUBSPICLK_N_DIFF 🔸 R16V 模块=1.8V              |
+| 26           | IO45           | I/O/T | GPIO45 ⚠️**Strapping: VDD_SPI 电压控制**               |
+| **27** | **IO0**  | I/O/T | RTC_GPIO0 ⚠️**Strapping: 启动模式 (最重要)**           |
+| 28           | IO35           | I/O/T | SPIIO6, FSPID, SUBSPID 🔸**Octal PSRAM 模块不可用**      |
 
-> 🔸 = 仅 Quad PSRAM (HW-678B N8R2) 可用，Octal PSRAM (HW-678A N16R8) 被 PSRAM 占用。  
+> 🔸 = 仅 Quad PSRAM (HW-678B N8R2) 可用，Octal PSRAM (HW-678A N16R8) 被 PSRAM 占用。
 > ⚠️ = Strapping 引脚，上电时电平决定芯片配置，外接电路需注意。
 
 ### 4.3 模组引脚表（续）
 
-| Pin# | Name | 类型 | 复用功能 |
-| ---- | ---- | ---- | -------- |
-| 29 | IO36 | I/O/T | SPIIO7, FSPICLK, SUBSPICLK 🔸 **Octal PSRAM 模块不可用** |
-| 30 | IO37 | I/O/T | SPIDQS, FSPIQ, SUBSPIQ 🔸 **Octal PSRAM 模块不可用** |
-| 31 | IO38 | I/O/T | FSPIWP, SUBSPIWP |
-| 32 | IO39 | I/O/T | MTCK, CLK_OUT3, SUBSPICS1 |
-| 33 | IO40 | I/O/T | MTDO, CLK_OUT2 |
-| 34 | IO41 | I/O/T | MTDI, CLK_OUT1 |
-| 35 | IO42 | I/O/T | MTMS |
-| 36 | **RXD0** | I/O/T | **U0RXD**, GPIO44, CLK_OUT2 (USB 串口 RX) |
-| 37 | **TXD0** | I/O/T | **U0TXD**, GPIO43, CLK_OUT1 (USB 串口 TX) |
-| 38 | IO2 | I/O/T | RTC_GPIO2, TOUCH2, ADC1_CH1 |
-| 39 | IO1 | I/O/T | RTC_GPIO1, TOUCH1, ADC1_CH0 |
-| 40 | GND | P | 地 |
-| 41 | EPAD | P | 底部散热焊盘 (必须接地) |
+| Pin# | Name           | 类型  | 复用功能                                                      |
+| ---- | -------------- | ----- | ------------------------------------------------------------- |
+| 29   | IO36           | I/O/T | SPIIO7, FSPICLK, SUBSPICLK 🔸**Octal PSRAM 模块不可用** |
+| 30   | IO37           | I/O/T | SPIDQS, FSPIQ, SUBSPIQ 🔸**Octal PSRAM 模块不可用**     |
+| 31   | IO38           | I/O/T | FSPIWP, SUBSPIWP                                              |
+| 32   | IO39           | I/O/T | MTCK, CLK_OUT3, SUBSPICS1                                     |
+| 33   | IO40           | I/O/T | MTDO, CLK_OUT2                                                |
+| 34   | IO41           | I/O/T | MTDI, CLK_OUT1                                                |
+| 35   | IO42           | I/O/T | MTMS                                                          |
+| 36   | **RXD0** | I/O/T | **U0RXD**, GPIO44, CLK_OUT2 (USB 串口 RX)               |
+| 37   | **TXD0** | I/O/T | **U0TXD**, GPIO43, CLK_OUT1 (USB 串口 TX)               |
+| 38   | IO2            | I/O/T | RTC_GPIO2, TOUCH2, ADC1_CH1                                   |
+| 39   | IO1            | I/O/T | RTC_GPIO1, TOUCH1, ADC1_CH0                                   |
+| 40   | GND            | P     | 地                                                            |
+| 41   | EPAD           | P     | 底部散热焊盘 (必须接地)                                       |
 
 ---
 
@@ -127,13 +127,13 @@
 
 ### 5.1 GPIO10~14 = FSPI (SPI2) 硬件 SPI 接口
 
-| GPIO | FSPI 默认功能 | TFT 连接 | 可做硬件 SPI 角色 |
-| ---- | ------------ | -------- | ----------------- |
-| GPIO10 | **FSPICS0** (SPI2 片选 0) | TFT CS | ✓ FSPI CS |
-| GPIO11 | **FSPID** (SPI2 MOSI 数据) | TFT DC | ⚠️ 被 DC 占用 |
-| GPIO12 | **FSPICLK** (SPI2 时钟) | TFT RES | ⚠️ 被 RES 占用 |
-| GPIO13 | **FSPIQ** (SPI2 MISO) | TFT SDA | 可用作 MOSI (经GPIO矩阵) |
-| GPIO14 | **FSPIWP** (SPI2 写保护) | TFT SCL | 可用作 CLK (经GPIO矩阵) |
+| GPIO   | FSPI 默认功能                    | TFT 连接 | 可做硬件 SPI 角色        |
+| ------ | -------------------------------- | -------- | ------------------------ |
+| GPIO10 | **FSPICS0** (SPI2 片选 0)  | TFT CS   | ✓ FSPI CS               |
+| GPIO11 | **FSPID** (SPI2 MOSI 数据) | TFT DC   | ⚠️ 被 DC 占用          |
+| GPIO12 | **FSPICLK** (SPI2 时钟)    | TFT RES  | ⚠️ 被 RES 占用         |
+| GPIO13 | **FSPIQ** (SPI2 MISO)      | TFT SDA  | 可用作 MOSI (经GPIO矩阵) |
+| GPIO14 | **FSPIWP** (SPI2 写保护)   | TFT SCL  | 可用作 CLK (经GPIO矩阵)  |
 
 ### 5.2 关键结论
 
@@ -144,10 +144,10 @@
 
 **两种驱动方案**：
 
-| 方案 | 实现 | 优势 | 劣势 |
-| ---- | ---- | ---- | ---- |
-| **A: 软件 SPI** (当前 README 方式) | GPIO bit-banging | 简单，不改硬件 | 速度较慢，CPU 占用高 |
-| **B: 硬件 SPI2 + GPIO 矩阵** | 将 SPI CLK/MOSI 通过矩阵映射到其他 GPIO | 硬件加速，DMA 支持 | 需用 esp-idf driver，当前接线可能需调整 |
+| 方案                                     | 实现                                    | 优势               | 劣势                                    |
+| ---------------------------------------- | --------------------------------------- | ------------------ | --------------------------------------- |
+| **A: 软件 SPI** (当前 README 方式) | GPIO bit-banging                        | 简单，不改硬件     | 速度较慢，CPU 占用高                    |
+| **B: 硬件 SPI2 + GPIO 矩阵**       | 将 SPI CLK/MOSI 通过矩阵映射到其他 GPIO | 硬件加速，DMA 支持 | 需用 esp-idf driver，当前接线可能需调整 |
 
 **方案 B 的可行映射（不改硬件的前提）**：
 
@@ -170,50 +170,50 @@ spi_bus_config_t buscfg = {
 
 ## 6. Strapping 引脚警告
 
-| GPIO | Strapping 功能 | 默认值 | 本项目状态 |
-| ---- | -------------- | ------ | ---------- |
-| **GPIO0** | 启动模式：低=下载，高=运行 | 上拉 (1) | BOOT 按钮接地→下载模式 |
-| **GPIO3** | JTAG 信号源控制 | — | 未使用，安全 |
-| **GPIO45** | VDD_SPI 电压：0=3.3V, 1=1.8V | 下拉 (0) | 未使用，Flash=3.3V |
-| **GPIO46** | ROM 日志打印控制 | 下拉 (0) | 未使用，安全 |
+| GPIO             | Strapping 功能               | 默认值   | 本项目状态              |
+| ---------------- | ---------------------------- | -------- | ----------------------- |
+| **GPIO0**  | 启动模式：低=下载，高=运行   | 上拉 (1) | BOOT 按钮接地→下载模式 |
+| **GPIO3**  | JTAG 信号源控制              | —       | 未使用，安全            |
+| **GPIO45** | VDD_SPI 电压：0=3.3V, 1=1.8V | 下拉 (0) | 未使用，Flash=3.3V      |
+| **GPIO46** | ROM 日志打印控制             | 下拉 (0) | 未使用，安全            |
 
 ---
 
 ## 7. ESP32-S3 外设资源总览
 
-| 外设 | 数量 | 说明 |
-| ---- | ---- | ---- |
-| SPI | 4 个 | SPI0/1 (内部Flash), SPI2=FSPI, SPI3 |
-| I2C | 2 个 | I2C0, I2C1，可映射到任意 GPIO |
-| I2S | 2 个 | 支持标准/PDM/TDM 模式 |
-| UART | 3 个 | UART0 (USB调试), UART1, UART2 |
-| USB OTG | 1 个 | Full-Speed 2.0, IO19/IO20 |
-| USB Serial/JTAG | 1 个 | 内置，无需外部芯片 |
-| ADC | 2 个 (20通道) | ADC1 (GPIO1-10), ADC2 (GPIO11-20) |
-| 触摸传感器 | 14 个 | TOUCH0~14 |
-| LED PWM | 8 路 | 独立通道 |
-| MCPWM | 2 个 | 电机控制 PWM |
-| 温度传感器 | 1 个 | 片内 |
-| TWAI | 1 个 | CAN 2.0 兼容 |
-| LCD 接口 | 1 个 | 8/16-bit 并口 RGB 屏 |
-| 摄像头接口 | 1 个 | 8/16-bit DVP |
-| SD/MMC | 1 个 | 2 个 SD 卡槽 |
-| RMT | 8 通道 | 红外遥控 / WS2812 驱动 |
-| 脉冲计数器 | 4 个 | 正交编码器 |
+| 外设            | 数量          | 说明                                |
+| --------------- | ------------- | ----------------------------------- |
+| SPI             | 4 个          | SPI0/1 (内部Flash), SPI2=FSPI, SPI3 |
+| I2C             | 2 个          | I2C0, I2C1，可映射到任意 GPIO       |
+| I2S             | 2 个          | 支持标准/PDM/TDM 模式               |
+| UART            | 3 个          | UART0 (USB调试), UART1, UART2       |
+| USB OTG         | 1 个          | Full-Speed 2.0, IO19/IO20           |
+| USB Serial/JTAG | 1 个          | 内置，无需外部芯片                  |
+| ADC             | 2 个 (20通道) | ADC1 (GPIO1-10), ADC2 (GPIO11-20)   |
+| 触摸传感器      | 14 个         | TOUCH0~14                           |
+| LED PWM         | 8 路          | 独立通道                            |
+| MCPWM           | 2 个          | 电机控制 PWM                        |
+| 温度传感器      | 1 个          | 片内                                |
+| TWAI            | 1 个          | CAN 2.0 兼容                        |
+| LCD 接口        | 1 个          | 8/16-bit 并口 RGB 屏                |
+| 摄像头接口      | 1 个          | 8/16-bit DVP                        |
+| SD/MMC          | 1 个          | 2 个 SD 卡槽                        |
+| RMT             | 8 通道        | 红外遥控 / WS2812 驱动              |
+| 脉冲计数器      | 4 个          | 正交编码器                          |
 
 ---
 
 ## 8. HW-678 板级注意事项
 
-| # | 注意点 |
-| -- | ------ |
-| 1 | **GPIO43/44** = USB 串口 (TXD0/RXD0)，调试时不要用作其他用途 |
-| 2 | **GPIO19/20** = USB-OTG D-/D+，如需使用原生 USB 功能则不可占用 |
-| 3 | **GPIO48** = WS2812 (HW-678A 和 HW-678B 都用)，这是 RGB LED |
-| 4 | 如果板子是 **HW-678A** (N16R8)，**GPIO35/36/37 被 Octal PSRAM 独占** |
-| 5 | 如果板子是 **HW-678B** (N8R2)，GPIO35/36/37 可用 |
-| 6 | GPIO47/48 在 R16V 模块是 **1.8V 电平**（本板非 R16V，安全）|
-| 7 | TFT 背光直接接 3.3V → 上电即常亮，无法通过软件调光（除非外加 PWM 电路）|
+| # | 注意点                                                                          |
+| - | ------------------------------------------------------------------------------- |
+| 1 | **GPIO43/44** = USB 串口 (TXD0/RXD0)，调试时不要用作其他用途              |
+| 2 | **GPIO19/20** = USB-OTG D-/D+，如需使用原生 USB 功能则不可占用            |
+| 3 | **GPIO48** = WS2812 (HW-678A 和 HW-678B 都用)，这是 RGB LED               |
+| 4 | 如果板子是**HW-678A** (N16R8)，**GPIO35/36/37 被 Octal PSRAM 独占** |
+| 5 | 如果板子是**HW-678B** (N8R2)，GPIO35/36/37 可用                           |
+| 6 | GPIO47/48 在 R16V 模块是**1.8V 电平**（本板非 R16V，安全）                |
+| 7 | TFT 背光直接接 3.3V → 上电即常亮，无法通过软件调光（除非外加 PWM 电路）        |
 
 ---
 
